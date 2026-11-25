@@ -119,9 +119,19 @@ function render(m){
   // Débloqués : total = débloqués + hachure (susceptibles d'être rebloqués) + livrés Task Force
   const pD=P('Debloques'), pS=P('DebloquesSusc'), pT=P('LivresTF');
   const segD=segs[2];
+ const pDT=P('DebloquesTotal'), pRb=P('DebloquesRebloques');
+if(pDT.t>0){            // total pris directement dans la colonne « déjà débloqués »
+  segD.labelVal=pDT.t;
+  segD.detail=detail(pDT);
+}else{                  // repli si la colonne n'est pas mappée : ancien calcul
   segD.labelVal=pD.t+pS.t+tf;
   segD.detail=detail({l:pD.l+pS.l+pT.l,a:pD.a+pS.a+pT.a});
-  segD.dont=[pS.t>0?`dont ${fr(pS.t)} susceptibles d'être rebloqués`:'',tf>0?`dont ${fr(tf)} déjà livrés`:''].filter(Boolean);
+}
+segD.dont=[
+  pS.t>0?`dont ${fr(pS.t)} susceptibles d'être rebloqués`:'',
+  pRb.t>0?`dont ${fr(pRb.t)} déjà rebloqués`:'',
+  tf>0?`dont ${fr(tf)} déjà livrés`:''
+].filter(Boolean);
   segs[3].noLabel=true;
   const aEtiquette=s=>!s.noLabel&&(s.labelVal??s.val)>0;
   const somme=segs.reduce((t,s)=>t+s.val,0);
