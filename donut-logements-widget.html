@@ -32,6 +32,8 @@ grist.ready({
     col('LivresTF',         'Dont livrés grâce à la Task Force [total, LLS, Acc.]','Any'),
     col('Debloques',        'Débloqués, plus de blocage [total, LLS, Acc.]','Any'),
     col('DebloquesSusc',    "Débloqués et susceptibles d'être bloqués (hachure) [total, LLS, Acc.]",'Any'),
+    col('DebloquesTotal',   'Total logements déjà débloqués [total, LLS, Acc.]','Any'),
+    col('DebloquesRebloques','Dont débloqués puis rebloqués [total, LLS, Acc.]','Any'),
     col('Susceptibles',     "Susceptibles d'être bloqués, non débloqués [total, LLS, Acc.]",'Any'),
     col('BloquesFeuille',   'Bloqués hors recours (feuille de route SEULE, sans recours) [total, LLS, Acc.]','Any'),
     col('BloquesDouble',    'Cumul : recours ET feuille de route (hachure) [total, LLS, Acc.]','Any'),
@@ -116,22 +118,23 @@ function render(m){
     const q={t:Math.max(0,p.t-pDbl.t),l:Math.max(0,p.l-pDbl.l),a:Math.max(0,p.a-pDbl.a)};
     sg.val=q.t; sg.detail=detail(q);
   }
-  // Débloqués : total = débloqués + hachure (susceptibles d'être rebloqués) + livrés Task Force
+  // Débloqués : total pris dans la colonne « déjà débloqués » si mappée,
+  // sinon repli sur l'ancien calcul (débloqués + hachure + livrés Task Force)
   const pD=P('Debloques'), pS=P('DebloquesSusc'), pT=P('LivresTF');
+  const pDT=P('DebloquesTotal'), pRb=P('DebloquesRebloques');
   const segD=segs[2];
- const pDT=P('DebloquesTotal'), pRb=P('DebloquesRebloques');
-if(pDT.t>0){            // total pris directement dans la colonne « déjà débloqués »
-  segD.labelVal=pDT.t;
-  segD.detail=detail(pDT);
-}else{                  // repli si la colonne n'est pas mappée : ancien calcul
-  segD.labelVal=pD.t+pS.t+tf;
-  segD.detail=detail({l:pD.l+pS.l+pT.l,a:pD.a+pS.a+pT.a});
-}
-segD.dont=[
-  pS.t>0?`dont ${fr(pS.t)} susceptibles d'être rebloqués`:'',
-  pRb.t>0?`dont ${fr(pRb.t)} déjà rebloqués`:'',
-  tf>0?`dont ${fr(tf)} déjà livrés`:''
-].filter(Boolean);
+  if(pDT.t>0){
+    segD.labelVal=pDT.t;
+    segD.detail=detail(pDT);
+  }else{
+    segD.labelVal=pD.t+pS.t+tf;
+    segD.detail=detail({l:pD.l+pS.l+pT.l,a:pD.a+pS.a+pT.a});
+  }
+  segD.dont=[
+    pS.t>0?`dont ${fr(pS.t)} susceptibles d'être rebloqués`:'',
+    pRb.t>0?`dont ${fr(pRb.t)} déjà rebloqués`:'',
+    tf>0?`dont ${fr(tf)} déjà livrés`:''
+  ].filter(Boolean);
   segs[3].noLabel=true;
   const aEtiquette=s=>!s.noLabel&&(s.labelVal??s.val)>0;
   const somme=segs.reduce((t,s)=>t+s.val,0);
