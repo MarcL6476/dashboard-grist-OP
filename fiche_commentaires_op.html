@@ -52,7 +52,7 @@ h1{margin:0;font-size:16px;font-weight:650;}
 </div>
 <script>
 // ============================================================
-// Colonnes de OP — mappées depuis le panneau Grist (noms logiques du widget)
+// Colonnes de OP — mappées depuis le panneau Grist
 // ============================================================
 const CHAMPS = [
   { cle: "Procedure",           titre: "Procédure" },
@@ -66,30 +66,28 @@ grist.ready({
   requiredAccess: "full",
   allowSelectBy: true,
   columns: [
-   { name: "Nom_de_l_opération", title: "Nom de l'opération", type: "Any", optional: true },
+    { name: "Nom_de_l_operation", title: "Nom de l'opération", type: "Any", optional: true },
     ...CHAMPS.map(c => ({ name: c.cle, title: c.titre, type: "Any", optional: true }))
   ]
 });
 
 // ============================================================
-// Archives_Commentaires — table séparée, lue/écrite par son nom.
-// Colonnes détectées automatiquement parmi ces candidats (identifiants de colonne Grist,
-// sans accent ni espace). Si une colonne n'est pas trouvée, ajoute son nom exact en tête de la liste.
+// Archives_Commentaires — table séparée
 // ============================================================
 const TABLE_ARCHIVES = "Archives_Commentaires";
 const CANDIDATS_ARCHIVES = {
-  operation:           ["Operation", "OP", "Op", "Operation_Ref", "Ref_OP", "NomOperation" ],
-  annee:               ["Annee", "AnneeBilan", "Annee_Bilan"],
-  date:                ["DateArchivage", "Date_Archivage", "Date"],
-  Procedure:           ["Procedure"],
-  Difficultes:         ["Difficultes"],
-  EffetsLevier:        ["EffetsLevier", "Effets_Levier"],
-  Commentaires:        ["Commentaires"],
+  operation: ["Operation", "OP", "Op", "Operation_Ref", "Ref_OP"],
+  annee: ["Annee", "AnneeBilan", "Annee_Bilan"],
+  date: ["DateArchivage", "Date_Archivage", "Date"],
+  Procedure: ["Procedure"],
+  Difficultes: ["Difficultes"],
+  EffetsLevier: ["EffetsLevier", "Effets_Levier"],
+  Commentaires: ["Commentaires"],
   RemarquePartenaires: ["RemarquePartenaires", "Remarque_Partenaires"]
 };
 
-let colonnesArchives = null;  // { operation, annee, date, Procedure, ... } (null pour une colonne introuvable) ou null si table inaccessible
-let archivesCache = [];       // toutes les lignes de Archives_Commentaires, chargées une seule fois
+let colonnesArchives = null;
+let archivesCache = [];
 let erreurArchives = "";
 
 function trouverColonne(cles, candidats) {
@@ -100,7 +98,6 @@ function trouverColonne(cles, candidats) {
   return null;
 }
 
-// Chargement unique au démarrage (pas à chaque sélection de ligne, pour limiter les appels API).
 async function chargerArchives() {
   try {
     const donnees = await grist.docApi.fetchTable(TABLE_ARCHIVES);
@@ -116,7 +113,6 @@ async function chargerArchives() {
     }
     colonnesArchives = resolues;
 
-    // Avertit des colonnes manquantes : elles ne seront pas archivées.
     const manquantes = Object.entries(resolues).filter(([, v]) => !v).map(([k]) => k);
     erreurArchives = manquantes.length
       ? `Colonnes introuvables dans ${TABLE_ARCHIVES} (non archivées) : ${manquantes.join(", ")}`
@@ -132,7 +128,7 @@ async function chargerArchives() {
       archivesCache.push(ligne);
     }
   } catch (e) {
-    erreurArchives = `Table "${TABLE_ARCHIVES}" introuvable ou inaccessible — crée-la avant de pouvoir archiver.`;
+    erreurArchives = `Table "${TABLE_ARCHIVES}" introuvable ou inaccessible.`;
     console.warn(erreurArchives, e);
   }
 }
@@ -145,18 +141,17 @@ function formaterDate(epochSecondes) {
 // ============================================================
 // État courant
 // ============================================================
-let enregistrement = null;   // ligne OP sélectionnée (brute)
-let mappingsCourants = null; // vrais noms de colonnes OP choisis dans le panneau Grist
+let enregistrement = null;
+let mappingsCourants = null;
 let premierChargementFait = false;
 
 const $ = id => document.getElementById(id);
 
-// Table à laquelle le widget est lié (repli sur "OP" si l'API ne la fournit pas).
 async function tableLiee() {
   try {
     const id = await grist.selectedTable.getTableId();
     if (id) return id;
-  } catch (e) { /* repli ci-dessous */ }
+  } catch (e) {}
   return "OP";
 }
 
@@ -187,7 +182,7 @@ function construireChamps() {
 
     const textarea = document.createElement("textarea");
     textarea.id = "champ-" + champ.cle;
-    textarea.value = enregistrement[champ.cle] || "";   // mapColumnNames renvoie les noms logiques du widget
+    textarea.value = enregistrement[champ.cle] || "";
     textarea.addEventListener("blur", () => sauvegarderChamp(champ.cle, colonneReelle, textarea));
     bloc.appendChild(textarea);
 
@@ -214,7 +209,6 @@ async function sauvegarderChamp(cle, colonneReelle, textarea) {
     etat.style.color = "var(--warn)";
   }
   etat.classList.add("show");
-  // Un message d'échec reste affiché ; seul « Enregistré » disparaît.
   if (!echec) setTimeout(() => etat.classList.remove("show"), 1800);
 }
 
@@ -250,23 +244,19 @@ async function archiverBilan() {
 
   try {
     const resultat = await grist.getTable(TABLE_ARCHIVES).create({ fields });
-    // Mise à jour optimiste du cache local : évite un nouvel appel fetchTable après chaque archivage.
-    const nouvelleLigne = {
-      id: resultat && (resultat.id ?? (Array.isArray(resultat) ? resultat[0] && resultat[0].id : undefined)),
+    archivesCache.push({
+      id: resultat.id,
       operation: enregistrement.id,
       annee,
-      date: dateArchivage
-    };
-    CHAMPS.forEach(champ => {
-      const colArchive = colonnesArchives[champ.cle];
-      nouvelleLigne[champ.cle] = colArchive ? fields[colArchive] : null;
+      date: dateArchivage,
+      ...CHAMPS.reduce((acc, champ) => {
+        const colArchive = colonnesArchives[champ.cle];
+        acc[champ.cle] = colArchive ? fields[colArchive] : null;
+        return acc;
+      }, {})
     });
-    archivesCache.push(nouvelleLigne);
     afficherArchives();
 
-    // Une fois l'archive créée, on vide les commentaires dans OP (prêts pour le bilan suivant).
-    // Sécurité : seuls les champs dont la colonne existe dans Archives_Commentaires sont vidés,
-    // pour ne jamais effacer un texte qui n'a pas été archivé.
     const aVider = {};
     CHAMPS.forEach(champ => {
       const colReelle = mappingsCourants ? mappingsCourants[champ.cle] : null;
@@ -306,8 +296,7 @@ function afficherArchives() {
 
   if (!colonnesArchives || !enregistrement) return;
 
-  const archivesOp = archivesCache
-    .filter(a => a.operation === enregistrement.id)
+  const archivesOp = archivesCache.filter(a => a.operation === enregistrement.id)
     .sort((a, b) => (b.date || 0) - (a.date || 0));
 
   if (!archivesOp.length) {
@@ -318,6 +307,9 @@ function afficherArchives() {
     return;
   }
 
+  // Utilisation de enregistrement.Nom_de_l_operation pour afficher le nom
+  const nomOperation = enregistrement.Nom_de_l_operation || "Opération";
+
   archivesOp.forEach(archive => {
     const item = document.createElement("div");
     item.className = "archive-item";
@@ -326,7 +318,8 @@ function afficherArchives() {
     head.className = "archive-head";
     const badge = document.createElement("span");
     badge.className = "annee-badge";
-    badge.textContent = "Bilan " + (archive.annee ?? "—");
+    badge.textContent = `${nomOperation} — Bilan ${archive.annee ?? "—"}`; // <-- MODIFICATION ICI
+
     const date = document.createElement("span");
     date.className = "date";
     date.textContent = formaterDate(archive.date);
@@ -348,7 +341,7 @@ function afficherArchives() {
       lbl.className = "lbl";
       lbl.textContent = champ.titre;
       const texte = document.createElement("div");
-      texte.textContent = valeur; // textContent : pas d'interprétation HTML
+      texte.textContent = valeur;
       ligne.appendChild(lbl);
       ligne.appendChild(texte);
       body.appendChild(ligne);
@@ -366,12 +359,15 @@ function afficherArchives() {
 }
 
 function rafraichirFiche() {
-  if (!enregistrement) { afficherEtatVide(); return; }
+  if (!enregistrement) {
+    afficherEtatVide();
+    return;
+  }
   $("empty").classList.add("hidden");
   $("fiche").classList.remove("hidden");
 
-  const libelle = enregistrement.Nom_de_l_operation || null;
-  $("titre").textContent = libelle || "Opération";
+  const libelle = enregistrement.Nom_de_l_operation || "Opération";
+  $("titre").textContent = libelle;
   $("sousTitre").textContent = "Bilan " + new Date().getFullYear();
   $("btnArchiver").textContent = "Archiver le bilan " + new Date().getFullYear();
 
@@ -393,10 +389,11 @@ grist.onRecord((record, mappings) => {
   }
 });
 
-// Filet de sécurité : si aucune ligne n'est sélectionnée au chargement, on charge quand même
-// le cache des archives une fois, pour qu'il soit prêt dès la première sélection.
 window.addEventListener("load", () => setTimeout(() => {
-  if (!premierChargementFait) { premierChargementFait = true; chargerArchives(); }
+  if (!premierChargementFait) {
+    premierChargementFait = true;
+    chargerArchives();
+  }
 }, 1500));
 </script>
 </body>
