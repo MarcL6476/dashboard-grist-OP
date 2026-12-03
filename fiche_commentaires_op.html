@@ -370,7 +370,7 @@ function rafraichirFiche() {
   $("empty").classList.add("hidden");
   $("fiche").classList.remove("hidden");
 
-  const libelle = enregistrement.Libelle || null;
+  const libelle = enregistrement.Nom_de_l_operation || null;
   $("titre").textContent = libelle || "Opération";
   $("sousTitre").textContent = "Bilan " + new Date().getFullYear();
   $("btnArchiver").textContent = "Archiver le bilan " + new Date().getFullYear();
