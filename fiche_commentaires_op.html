@@ -229,7 +229,9 @@ async function archiverBilan() {
     return;
   }
   const toutVide = CHAMPS.every(c => !valeurChampActuel(c.cle).trim());
-  if (toutVide && !confirm("Tous les champs sont vides. Archiver quand même un bilan vide ?")) return;
+  if (toutVide) {
+    if (!confirm("Tous les champs sont vides. Archiver quand même un bilan vide ?")) return;
+  } else if (!confirm("Archiver ce bilan puis vider les commentaires de l'opération ?")) return;
 
   const bouton = $("btnArchiver");
   bouton.disabled = true;
@@ -261,6 +263,28 @@ async function archiverBilan() {
     });
     archivesCache.push(nouvelleLigne);
     afficherArchives();
+
+    // Une fois l'archive créée, on vide les commentaires dans OP (prêts pour le bilan suivant).
+    // Sécurité : seuls les champs dont la colonne existe dans Archives_Commentaires sont vidés,
+    // pour ne jamais effacer un texte qui n'a pas été archivé.
+    const aVider = {};
+    CHAMPS.forEach(champ => {
+      const colReelle = mappingsCourants ? mappingsCourants[champ.cle] : null;
+      if (colReelle && colonnesArchives[champ.cle]) aVider[colReelle] = "";
+    });
+    if (Object.keys(aVider).length) {
+      try {
+        const tid = await tableLiee();
+        await grist.getTable(tid).update({ id: enregistrement.id, fields: aVider });
+        CHAMPS.forEach(champ => {
+          const ta = $("champ-" + champ.cle);
+          if (ta && colonnesArchives[champ.cle]) ta.value = "";
+        });
+      } catch (e2) {
+        console.error("Archive créée, mais impossible de vider les champs dans OP", e2);
+        alert("Bilan archivé, mais les champs n'ont pas pu être vidés : " + (e2 && e2.message ? e2.message : e2));
+      }
+    }
   } catch (e) {
     console.error("Échec de l'archivage", e);
     alert("Échec de l'archivage : " + (e && e.message ? e.message : e));
