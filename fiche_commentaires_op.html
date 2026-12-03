@@ -187,7 +187,7 @@ function construireChamps() {
 
     const textarea = document.createElement("textarea");
     textarea.id = "champ-" + champ.cle;
-    textarea.value = enregistrement[colonneReelle] || "";
+    textarea.value = enregistrement[champ.cle] || "";   // mapColumnNames renvoie les noms logiques du widget
     textarea.addEventListener("blur", () => sauvegarderChamp(champ.cle, colonneReelle, textarea));
     bloc.appendChild(textarea);
 
@@ -232,9 +232,6 @@ async function archiverBilan() {
   if (toutVide && !confirm("Tous les champs sont vides. Archiver quand même un bilan vide ?")) return;
 
   const bouton = $("btnArchiver");
-    tableLiee().then(t => {
-    $("sousTitre").textContent += ` · table : ${t} · ligne ${enregistrement.id} · mappings : ${JSON.stringify(mappingsCourants)}`;
-  });
   bouton.disabled = true;
 
   const annee = new Date().getFullYear();
@@ -349,7 +346,7 @@ function rafraichirFiche() {
   $("empty").classList.add("hidden");
   $("fiche").classList.remove("hidden");
 
-  const libelle = mappingsCourants && mappingsCourants.Libelle ? enregistrement[mappingsCourants.Libelle] : null;
+  const libelle = enregistrement.Libelle || null;
   $("titre").textContent = libelle || "Opération";
   $("sousTitre").textContent = "Bilan " + new Date().getFullYear();
   $("btnArchiver").textContent = "Archiver le bilan " + new Date().getFullYear();
