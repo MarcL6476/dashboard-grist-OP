@@ -6,65 +6,60 @@
 <title>Fiche commentaires — opération</title>
 <script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
 <style>
-  :root{ --paper:#F1ECDD;--card:#E8E0CB;--ink:#2B3430;--soft:#5B6259;--sage:#7C8F6B;--line:#D9CBA8;--warn:#C0532A; }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;}
-  #app{padding:14px 16px 20px;max-width:640px;margin:0 auto;}
-  h1{margin:0;font-size:16px;font-weight:650;}
-  .annee{font-size:11px;color:var(--soft);margin:2px 0 14px;}
-  .champ{margin-bottom:12px;}
-  .champ label{display:block;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--soft);font-weight:600;margin-bottom:4px;}
-  .champ textarea{width:100%;min-height:52px;resize:vertical;font-family:inherit;font-size:13px;line-height:1.4;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);}
-  .champ textarea:disabled{background:var(--card);color:var(--soft);}
-  .champ .etat{font-size:10px;color:var(--sage);height:14px;margin-top:2px;opacity:0;transition:opacity .3s;}
-  .champ .etat.show{opacity:1;}
-  .non-mappe{font-size:12px;color:var(--soft);font-style:italic;padding:6px 0;}
-  .btn-archiver{width:100%;background:var(--sage);color:#fff;border:none;border-radius:4px;padding:10px;font-size:13px;font-weight:650;cursor:pointer;margin:6px 0 18px;}
-  .btn-archiver:hover{opacity:.92;}
-  .btn-archiver:disabled{background:var(--line);color:var(--soft);cursor:default;}
-  .section-label{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);font-weight:600;margin:0 0 8px;border-top:1px solid var(--line);padding-top:12px;}
-  .archive-item{background:var(--card);border:1px solid var(--line);border-radius:4px;margin-bottom:6px;overflow:hidden;}
-  .archive-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;cursor:pointer;font-size:12.5px;}
-  .archive-head .annee-badge{font-weight:650;}
-  .archive-head .date{color:var(--soft);font-size:11px;}
-  .archive-body{display:none;padding:0 10px 10px;border-top:1px solid var(--line);}
-  .archive-item.ouvert .archive-body{display:block;}
-  .archive-body .ligne{font-size:12px;line-height:1.5;margin-top:8px;}
-  .archive-body .ligne .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--soft);font-weight:600;display:block;margin-bottom:2px;}
-  .vide{font-size:12px;color:var(--soft);font-style:italic;}
-  .avertissement{font-size:11px;color:var(--warn);background:#F7E4D8;border:1px solid var(--warn);border-radius:4px;padding:6px 9px;margin-bottom:12px;}
-  #empty{text-align:center;padding:48px 12px;color:var(--soft);font-size:13px;}
-  .hidden{display:none!important;}
+:root{ --paper:#F1ECDD;--card:#E8E0CB;--ink:#2B3430;--soft:#5B6259;--sage:#7C8F6B;--line:#D9CBA8;--warn:#C0532A; }
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;}
+#app{padding:14px 16px 20px;max-width:640px;margin:0 auto;}
+h1{margin:0;font-size:16px;font-weight:650;}
+.annee{font-size:11px;color:var(--soft);margin:2px 0 14px;}
+.champ{margin-bottom:12px;}
+.champ label{display:block;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--soft);font-weight:600;margin-bottom:4px;}
+.champ textarea{width:100%;min-height:52px;resize:vertical;font-family:inherit;font-size:13px;line-height:1.4;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);}
+.champ textarea:disabled{background:var(--card);color:var(--soft);}
+.champ .etat{font-size:10px;color:var(--sage);min-height:14px;margin-top:2px;opacity:0;transition:opacity .3s;}
+.champ .etat.show{opacity:1;}
+.non-mappe{font-size:12px;color:var(--soft);font-style:italic;padding:6px 0;}
+.btn-archiver{width:100%;background:var(--sage);color:#fff;border:none;border-radius:4px;padding:10px;font-size:13px;font-weight:650;cursor:pointer;margin:6px 0 18px;}
+.btn-archiver:hover{opacity:.92;}
+.btn-archiver:disabled{background:var(--line);color:var(--soft);cursor:default;}
+.section-label{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);font-weight:600;margin:0 0 8px;border-top:1px solid var(--line);padding-top:12px;}
+.archive-item{background:var(--card);border:1px solid var(--line);border-radius:4px;margin-bottom:6px;overflow:hidden;}
+.archive-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;cursor:pointer;font-size:12.5px;}
+.archive-head .annee-badge{font-weight:650;}
+.archive-head .date{color:var(--soft);font-size:11px;}
+.archive-body{display:none;padding:0 10px 10px;border-top:1px solid var(--line);}
+.archive-item.ouvert .archive-body{display:block;}
+.archive-body .ligne{font-size:12px;line-height:1.5;margin-top:8px;white-space:pre-wrap;}
+.archive-body .ligne .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--soft);font-weight:600;display:block;margin-bottom:2px;}
+.vide{font-size:12px;color:var(--soft);font-style:italic;}
+.avertissement{font-size:11px;color:var(--warn);background:#F7E4D8;border:1px solid var(--warn);border-radius:4px;padding:6px 9px;margin-bottom:12px;}
+#empty{text-align:center;padding:48px 12px;color:var(--soft);font-size:13px;}
+.hidden{display:none!important;}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="fiche" class="hidden">
-    <h1 id="titre">Opération</h1>
-    <div class="annee" id="sousTitre"></div>
-
-    <div id="avertissementArchives" class="avertissement hidden"></div>
-
-    <div id="champs"></div>
-
-    <button class="btn-archiver" id="btnArchiver">Archiver le bilan</button>
-
-    <div class="section-label">Bilans archivés</div>
-    <div id="listeArchives"></div>
-  </div>
-  <div id="empty">Sélectionnez une opération.</div>
+<div id="fiche" class="hidden">
+<h1 id="titre">Opération</h1>
+<div class="annee" id="sousTitre"></div>
+<div id="avertissementArchives" class="avertissement hidden"></div>
+<div id="champs"></div>
+<button class="btn-archiver" id="btnArchiver">Archiver le bilan</button>
+<div class="section-label">Bilans archivés</div>
+<div id="listeArchives"></div>
 </div>
-
+<div id="empty">Sélectionnez une opération.</div>
+</div>
 <script>
 // ============================================================
 // Colonnes de OP — mappées depuis le panneau Grist (noms logiques du widget)
 // ============================================================
 const CHAMPS = [
-  { cle: "Procedure",            titre: "Procédure" },
-  { cle: "Difficultes",          titre: "Difficultés rencontrées" },
-  { cle: "EffetsLevier",         titre: "Effets de levier pour un déblocage opérationnel" },
-  { cle: "Commentaires",         titre: "Commentaires / délibération CM / participation financière" },
-  { cle: "RemarquePartenaires",  titre: "Remarque partenaires" }
+  { cle: "Procedure",           titre: "Procédure" },
+  { cle: "Difficultes",         titre: "Difficultés rencontrées" },
+  { cle: "EffetsLevier",        titre: "Effets de levier pour un déblocage opérationnel" },
+  { cle: "Commentaires",        titre: "Commentaires / délibération CM / participation financière" },
+  { cle: "RemarquePartenaires", titre: "Remarque partenaires" }
 ];
 
 grist.ready({
@@ -77,15 +72,15 @@ grist.ready({
 });
 
 // ============================================================
-// Archives_Commentaires — table séparée, lue/écrite par son nom (comme Foncier_repere,
-// Prospects_PB_2026 ailleurs dans ce projet). Colonnes détectées automatiquement parmi ces
-// candidats : si une colonne n'est pas trouvée, ajoute son nom exact en tête de la liste.
+// Archives_Commentaires — table séparée, lue/écrite par son nom.
+// Colonnes détectées automatiquement parmi ces candidats (identifiants de colonne Grist,
+// sans accent ni espace). Si une colonne n'est pas trouvée, ajoute son nom exact en tête de la liste.
 // ============================================================
 const TABLE_ARCHIVES = "Archives_Commentaires";
 const CANDIDATS_ARCHIVES = {
-  operation: ["Operation", "OP", "Op", "Operation_Ref", "Ref_OP"],
-  annee:     ["Annee", "AnneeBilan", "Annee_Bilan"],
-  date:      ["DateArchivage", "Date_Archivage", "Date"],
+  operation:           ["Operation", "OP", "Op", "Operation_Ref", "Ref_OP"],
+  annee:               ["Annee", "AnneeBilan", "Annee_Bilan"],
+  date:                ["DateArchivage", "Date_Archivage", "Date"],
   Procedure:           ["Procedure"],
   Difficultes:         ["Difficultes"],
   EffetsLevier:        ["EffetsLevier", "Effets_Levier"],
@@ -93,8 +88,8 @@ const CANDIDATS_ARCHIVES = {
   RemarquePartenaires: ["RemarquePartenaires", "Remarque_Partenaires"]
 };
 
-let colonnesArchives = null;   // { operation:"...", annee:"...", date:"...", Procedure:"...", ... } ou null si table/colonnes introuvables
-let archivesCache = [];        // toutes les lignes de Archives_Commentaires, chargées une seule fois
+let colonnesArchives = null;  // { operation, annee, date, Procedure, ... } (null pour une colonne introuvable) ou null si table inaccessible
+let archivesCache = [];       // toutes les lignes de Archives_Commentaires, chargées une seule fois
 let erreurArchives = "";
 
 function trouverColonne(cles, candidats) {
@@ -120,6 +115,13 @@ async function chargerArchives() {
       return;
     }
     colonnesArchives = resolues;
+
+    // Avertit des colonnes manquantes : elles ne seront pas archivées.
+    const manquantes = Object.entries(resolues).filter(([, v]) => !v).map(([k]) => k);
+    erreurArchives = manquantes.length
+      ? `Colonnes introuvables dans ${TABLE_ARCHIVES} (non archivées) : ${manquantes.join(", ")}`
+      : "";
+
     const nb = (donnees.id || []).length;
     archivesCache = [];
     for (let i = 0; i < nb; i++) {
@@ -149,6 +151,15 @@ let premierChargementFait = false;
 
 const $ = id => document.getElementById(id);
 
+// Table à laquelle le widget est lié (repli sur "OP" si l'API ne la fournit pas).
+async function tableLiee() {
+  try {
+    const id = await grist.selectedTable.getTableId();
+    if (id) return id;
+  } catch (e) { /* repli ci-dessous */ }
+  return "OP";
+}
+
 function afficherEtatVide() {
   $("fiche").classList.add("hidden");
   $("empty").classList.remove("hidden");
@@ -161,7 +172,6 @@ function construireChamps() {
     const colonneReelle = mappingsCourants ? mappingsCourants[champ.cle] : null;
     const bloc = document.createElement("div");
     bloc.className = "champ";
-
     const label = document.createElement("label");
     label.textContent = champ.titre;
     bloc.appendChild(label);
@@ -185,23 +195,27 @@ function construireChamps() {
     etat.className = "etat";
     etat.id = "etat-" + champ.cle;
     bloc.appendChild(etat);
-
     conteneur.appendChild(bloc);
   });
 }
 
 async function sauvegarderChamp(cle, colonneReelle, textarea) {
   const etat = $("etat-" + cle);
+  let echec = false;
   try {
-    await grist.getTable("OP").update({ id: enregistrement.id, fields: { [colonneReelle]: textarea.value } });
+    const tid = await tableLiee();
+    await grist.getTable(tid).update({ id: enregistrement.id, fields: { [colonneReelle]: textarea.value } });
     etat.textContent = "Enregistré";
+    etat.style.color = "";
   } catch (e) {
+    echec = true;
     console.error("Échec de l'enregistrement du champ", cle, e);
-    etat.textContent = "Échec de l'enregistrement — réessaie";
+    etat.textContent = "Échec : " + (e && e.message ? e.message : e);
     etat.style.color = "var(--warn)";
   }
   etat.classList.add("show");
-  setTimeout(() => etat.classList.remove("show"), 1800);
+  // Un message d'échec reste affiché ; seul « Enregistré » disparaît.
+  if (!echec) setTimeout(() => etat.classList.remove("show"), 1800);
 }
 
 function valeurChampActuel(cle) {
@@ -214,28 +228,42 @@ async function archiverBilan() {
     alert(erreurArchives || "Impossible d'archiver : table Archives_Commentaires introuvable.");
     return;
   }
+  const toutVide = CHAMPS.every(c => !valeurChampActuel(c.cle).trim());
+  if (toutVide && !confirm("Tous les champs sont vides. Archiver quand même un bilan vide ?")) return;
+
   const bouton = $("btnArchiver");
   bouton.disabled = true;
+
   const annee = new Date().getFullYear();
+  const dateArchivage = Math.floor(Date.now() / 1000);
   const fields = {
     [colonnesArchives.operation]: enregistrement.id,
-    [colonnesArchives.annee]: annee,
-    [colonnesArchives.date]: Math.floor(Date.now() / 1000)
+    [colonnesArchives.annee]: annee
   };
+  if (colonnesArchives.date) fields[colonnesArchives.date] = dateArchivage;
   CHAMPS.forEach(champ => {
     const colArchive = colonnesArchives[champ.cle];
     if (colArchive) fields[colArchive] = valeurChampActuel(champ.cle);
   });
+
   try {
     const resultat = await grist.getTable(TABLE_ARCHIVES).create({ fields });
     // Mise à jour optimiste du cache local : évite un nouvel appel fetchTable après chaque archivage.
-    const nouvelleLigne = { id: resultat.id, operation: enregistrement.id, annee, date: fields[colonnesArchives.date] };
-    CHAMPS.forEach(champ => { nouvelleLigne[champ.cle] = fields[colonnesArchives[champ.cle]]; });
+    const nouvelleLigne = {
+      id: resultat && (resultat.id ?? (Array.isArray(resultat) ? resultat[0] && resultat[0].id : undefined)),
+      operation: enregistrement.id,
+      annee,
+      date: dateArchivage
+    };
+    CHAMPS.forEach(champ => {
+      const colArchive = colonnesArchives[champ.cle];
+      nouvelleLigne[champ.cle] = colArchive ? fields[colArchive] : null;
+    });
     archivesCache.push(nouvelleLigne);
     afficherArchives();
   } catch (e) {
     console.error("Échec de l'archivage", e);
-    alert("Échec de l'archivage — réessaie.");
+    alert("Échec de l'archivage : " + (e && e.message ? e.message : e));
   }
   bouton.disabled = false;
 }
@@ -285,22 +313,30 @@ function afficherArchives() {
 
     const body = document.createElement("div");
     body.className = "archive-body";
+    let auMoinsUn = false;
     CHAMPS.forEach(champ => {
       const valeur = archive[champ.cle];
       if (!valeur) return;
+      auMoinsUn = true;
       const ligne = document.createElement("div");
       ligne.className = "ligne";
       const lbl = document.createElement("span");
       lbl.className = "lbl";
       lbl.textContent = champ.titre;
       const texte = document.createElement("div");
-      texte.textContent = valeur; // textContent : pas d'interprétation HTML, pas besoin d'échappement manuel
+      texte.textContent = valeur; // textContent : pas d'interprétation HTML
       ligne.appendChild(lbl);
       ligne.appendChild(texte);
       body.appendChild(ligne);
     });
+    if (!auMoinsUn) {
+      const v = document.createElement("div");
+      v.className = "vide";
+      v.style.marginTop = "8px";
+      v.textContent = "Aucun texte dans ce bilan.";
+      body.appendChild(v);
+    }
     item.appendChild(body);
-
     conteneur.appendChild(item);
   });
 }
