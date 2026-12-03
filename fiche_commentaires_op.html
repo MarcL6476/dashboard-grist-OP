@@ -66,7 +66,7 @@ grist.ready({
   requiredAccess: "full",
   allowSelectBy: true,
   columns: [
-    { name: "Libelle", title: "Libellé (affichage)", type: "Any", optional: true },
+   { name: "Nom de l'opération", title: "Nom de l'opération", type: "Any", optional: true },
     ...CHAMPS.map(c => ({ name: c.cle, title: c.titre, type: "Any", optional: true }))
   ]
 });
