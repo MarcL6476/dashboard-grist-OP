@@ -232,6 +232,9 @@ async function archiverBilan() {
   if (toutVide && !confirm("Tous les champs sont vides. Archiver quand même un bilan vide ?")) return;
 
   const bouton = $("btnArchiver");
+    tableLiee().then(t => {
+    $("sousTitre").textContent += ` · table : ${t} · ligne ${enregistrement.id} · mappings : ${JSON.stringify(mappingsCourants)}`;
+  });
   bouton.disabled = true;
 
   const annee = new Date().getFullYear();
